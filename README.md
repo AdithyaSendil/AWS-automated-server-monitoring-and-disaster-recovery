@@ -24,7 +24,7 @@ Once snapshot monitoring is complete, the system updates the backup status and s
 
 ## 3. Architecture Diagram
 
-![AWS Automated Server Monitoring and Disaster Recovery Architecture](architecture/architecture.png)
+![AWS Architecture Diagram](./architecture/architecture.png)
 
 ## 4. AWS Services Used
 

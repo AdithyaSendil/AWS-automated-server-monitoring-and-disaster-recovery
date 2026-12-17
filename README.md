@@ -131,11 +131,9 @@ aws-automated-server-monitoring-disaster-recovery/
 │   └── snapshot-monitor/
 │       └── lambda_function.py
 │
-├── documentation/
+├── IAM/
 │
 ├── screenshots/
-│
-└── LICENSE
 ```
 
 ## 10. Security Considerations

@@ -115,7 +115,10 @@ This project follows a hybrid disaster recovery approach.
 The project focuses on automated monitoring and backup preparation rather than fully automated server restoration.
 
 ## 9. Project Folder Structure
-'''
+
+## Repository Structure
+
+```text
 AWS-automated-server-monitoring-and-disaster-recovery/
 ├── README.md
 ├── architecture/
@@ -137,8 +140,9 @@ AWS-automated-server-monitoring-and-disaster-recovery/
     ├── lambda/
     ├── snapshots/
     ├── sns/
-    └── dynamodb/  
-'''
+    └── dynamodb/
+```
+
 ## 10. Security Considerations
 
 - Use IAM roles to provide permissions to AWS services.

@@ -1,0 +1,27 @@
+{
+	"Version": "2012-10-17",
+	"Statement": [
+		{
+			"Sid": "DescribeEBSSnapshots",
+			"Effect": "Allow",
+			"Action": "ec2:DescribeSnapshots",
+			"Resource": "*"
+		},
+		{
+			"Sid": "ReadUpdateBackupTracker",
+			"Effect": "Allow",
+			"Action": [
+				"dynamodb:GetItem",
+				"dynamodb:UpdateItem",
+				"dynamodb:Scan"
+			],
+			"Resource": "arn:aws:dynamodb:ap-south-1:919437050084:table/DR-Backup-Execution-Tracker"
+		},
+		{
+			"Sid": "SendBackupNotifications",
+			"Effect": "Allow",
+			"Action": "sns:Publish",
+			"Resource": "arn:aws:sns:ap-south-1:919437050084:DR-Backup-Notifications"
+		}
+	]
+}

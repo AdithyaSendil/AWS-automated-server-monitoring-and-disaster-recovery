@@ -4,9 +4,6 @@ import hashlib
 from datetime import datetime, timezone, timedelta
 from botocore.exceptions import ClientError
 
-# ==========================================
-# CONFIGURATION
-# ==========================================
 
 REGION = "ap-south-1"
 
@@ -35,9 +32,6 @@ FINAL_STATUSES = [
     "PARTIAL_FAILURE"
 ]
 
-# ==========================================
-# AWS CONNECTIONS
-# ==========================================
 
 ec2 = boto3.client("ec2", region_name=REGION)
 
@@ -59,10 +53,6 @@ scheduler = boto3.client(
 table = dynamodb.Table(TABLE_NAME)
 
 
-# ==========================================
-# SNS NOTIFICATION
-# ==========================================
-
 def send_notification(subject, message):
 
     response = sns.publish(
@@ -75,10 +65,6 @@ def send_notification(subject, message):
 
     return response
 
-
-# ==========================================
-# GET SNAPSHOT STATUSES
-# ==========================================
 
 def get_snapshot_statuses(snapshot_ids):
 
@@ -108,10 +94,6 @@ def get_snapshot_statuses(snapshot_ids):
     return statuses
 
 
-# ==========================================
-# SAFE SNAPSHOT TEST
-# ==========================================
-
 def run_snapshot_test(event):
 
     snapshot_ids = event.get("snapshot_ids", [])
@@ -132,10 +114,6 @@ def run_snapshot_test(event):
         "sns_notification_sent": False
     }
 
-
-# ==========================================
-# SCHEDULE NEXT MONITORING ATTEMPT
-# ==========================================
 
 def schedule_retry(
     incident_id,
@@ -210,18 +188,12 @@ def schedule_retry(
     return schedule_name
 
 
-# ==========================================
-# MAIN LAMBDA HANDLER
-# ==========================================
 
 def lambda_handler(event, context):
 
     print("Received event:", json.dumps(event))
 
-    # ======================================
-    # TEST 1: SNS PERMISSION TEST
-    # ======================================
-
+ 
     if event.get("test_notification") is True:
 
         response = send_notification(
@@ -235,17 +207,11 @@ def lambda_handler(event, context):
             "sns_message_id": response["MessageId"]
         }
 
-    # ======================================
-    # TEST 2: READ-ONLY SNAPSHOT TEST
-    # ======================================
 
     if event.get("test_mode") == "snapshot_read_only":
 
         return run_snapshot_test(event)
 
-    # ======================================
-    # NORMAL SNAPSHOT MONITORING
-    # ======================================
 
     print("Starting snapshot completion monitoring")
 
@@ -268,9 +234,6 @@ def lambda_handler(event, context):
     print("Snapshot IDs:", snapshot_ids)
     print("Retry Count:", retry_count)
 
-    # ======================================
-    # STEP 1: GET DYNAMODB INCIDENT
-    # ======================================
 
     response = table.get_item(
         Key={"incident_id": incident_id}
@@ -283,9 +246,6 @@ def lambda_handler(event, context):
 
     current_status = record.get("backup_status")
 
-    # ======================================
-    # STEP 2: CHECK FINAL STATUS
-    # ======================================
 
     if current_status in FINAL_STATUSES:
 
@@ -297,15 +257,8 @@ def lambda_handler(event, context):
             "backup_status": current_status
         }
 
-    # ======================================
-    # STEP 3: CHECK SNAPSHOTS
-    # ======================================
-
     statuses = get_snapshot_statuses(snapshot_ids)
 
-    # ======================================
-    # CONTROLLED SCHEDULER RETRY TEST
-    # ======================================
 
     if event.get("test_mode") == "simulate_pending_once":
         if not incident_id.startswith("SCHEDULER-RETRY-TEST"):
@@ -317,10 +270,6 @@ def lambda_handler(event, context):
         statuses = ["pending"] * len(snapshot_ids)
         print("Simulated snapshot statuses:", statuses)
 
-    # ======================================
-    # STEP 4: CHECK WHETHER ALL ARE FINISHED
-    # ======================================
-
     all_terminal = all(
         status in ["completed", "error"]
         for status in statuses
@@ -330,9 +279,6 @@ def lambda_handler(event, context):
 
         print("Snapshots are still processing")
 
-        # ==================================
-        # MAXIMUM RETRIES REACHED
-        # ==================================
 
         if retry_count >= MAX_RETRIES:
 
@@ -377,10 +323,6 @@ def lambda_handler(event, context):
                 "message": "Maximum retries reached"
             }
 
-        # ==================================
-        # SCHEDULE NEXT CHECK
-        # ==================================
-
         next_retry = retry_count + 1
 
         schedule_name = schedule_retry(
@@ -415,9 +357,6 @@ def lambda_handler(event, context):
             "snapshot_statuses": statuses
         }
 
-    # ======================================
-    # STEP 5: DETERMINE FINAL STATUS
-    # ======================================
 
     if all(status == "completed" for status in statuses):
 
@@ -434,9 +373,6 @@ def lambda_handler(event, context):
 
         final_status = "FAILED"
 
-    # ======================================
-    # STEP 6: UPDATE DYNAMODB
-    # ======================================
 
     table.update_item(
         Key={"incident_id": incident_id},
@@ -458,9 +394,6 @@ def lambda_handler(event, context):
 
     print("Updated DynamoDB:", final_status)
 
-    # ======================================
-    # STEP 7: SEND FINAL NOTIFICATION
-    # ======================================
 
     message = (
         "Snapshot Monitoring Report\n\n"

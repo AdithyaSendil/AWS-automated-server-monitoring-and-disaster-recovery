@@ -116,25 +116,28 @@ The project focuses on automated monitoring and backup preparation rather than f
 
 ## 9. Project Folder Structure
 
-```text
-aws-automated-server-monitoring-disaster-recovery/
-│
+AWS-automated-server-monitoring-and-disaster-recovery/
 ├── README.md
-│
 ├── architecture/
 │   └── architecture.png
-│
 ├── lambda/
 │   ├── automated-backup/
 │   │   └── lambda_function.py
-│   │
 │   └── snapshot-monitor/
 │       └── lambda_function.py
-│
-├── IAM/
-│
-├── screenshots/
-```
+├── iam/
+│   ├── DR-Automated-Backup-role/
+│   ├── DR-Snapshot-Monitor-role/
+│   ├── EventBridge-Invoke-Snapshot-Monitor/
+│   └── ec2-monitoring-role/
+└── screenshots/
+    ├── cloudwatch/
+    ├── ec2/
+    ├── eventbridge/
+    ├── lambda/
+    ├── snapshots/
+    ├── sns/
+    └── dynamodb/  
 
 ## 10. Security Considerations
 

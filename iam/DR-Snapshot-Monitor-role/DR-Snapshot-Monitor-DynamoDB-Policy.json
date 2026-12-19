@@ -1,0 +1,15 @@
+{
+	"Version": "2012-10-17",
+	"Statement": [
+		{
+			"Effect": "Allow",
+			"Action": [
+				"dynamodb:Scan",
+				"dynamodb:GetItem",
+				"dynamodb:UpdateItem",
+				"dynamodb:PutItem"
+			],
+			"Resource": "arn:aws:dynamodb:ap-south-1:919437050084:table/DR-Backup-Execution-Tracker"
+		}
+	]
+}

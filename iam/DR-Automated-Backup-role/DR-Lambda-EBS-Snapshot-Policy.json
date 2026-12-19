@@ -1,0 +1,29 @@
+{
+	"Version": "2012-10-17",
+	"Statement": [
+		{
+			"Sid": "DescribeEC2Resources",
+			"Effect": "Allow",
+			"Action": [
+				"ec2:DescribeInstances",
+				"ec2:DescribeVolumes"
+			],
+			"Resource": "*"
+		},
+		{
+			"Sid": "CreateEBSSnapshots",
+			"Effect": "Allow",
+			"Action": "ec2:CreateSnapshot",
+			"Resource": [
+				"arn:aws:ec2:ap-south-1::snapshot/*",
+				"arn:aws:ec2:ap-south-1:919437050084:volume/*"
+			]
+		},
+		{
+			"Sid": "AllowCreateSnapshotTags",
+			"Effect": "Allow",
+			"Action": "ec2:CreateTags",
+			"Resource": "arn:aws:ec2:ap-south-1::snapshot/*"
+		}
+	]
+}

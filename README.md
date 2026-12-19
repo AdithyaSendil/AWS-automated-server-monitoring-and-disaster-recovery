@@ -138,6 +138,7 @@ AWS-automated-server-monitoring-and-disaster-recovery/
     ├── snapshots/
     ├── sns/
     └── dynamodb/  
+    '''
 
 ## 10. Security Considerations
 

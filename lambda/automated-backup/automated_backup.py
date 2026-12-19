@@ -3,9 +3,6 @@ import json
 from botocore.exceptions import ClientError
 from datetime import datetime, timezone
 
-# ==========================================
-# CONFIGURATION
-# ==========================================
 
 REGION = "ap-south-1"
 INSTANCE_ID = "i-063a9650e07424c22"
@@ -20,9 +17,6 @@ NOTIFICATION_TOPIC_ARN = (
 EXPECTED_ALARM = "DR-EC2-Status-Check-Failed"
 MONITOR_LAMBDA = "DR-Snapshot-Monitor"
 
-# ==========================================
-# AWS CONNECTIONS
-# ==========================================
 
 ec2 = boto3.client("ec2", region_name=REGION)
 
@@ -40,10 +34,6 @@ lambda_client = boto3.client(
 
 table = dynamodb.Table(TABLE_NAME)
 
-
-# ==========================================
-# HELPER FUNCTIONS
-# ==========================================
 
 def send_notification(subject, message):
 
@@ -131,10 +121,6 @@ def invoke_snapshot_monitor(
     return True
 
 
-# ==========================================
-# SAFE TEST MODE
-# ==========================================
-
 def run_dry_test(event):
 
     alarm_name = event.get("alarm_name")
@@ -170,25 +156,15 @@ def run_dry_test(event):
     }
 
 
-# ==========================================
-# MAIN LAMBDA HANDLER
-# ==========================================
-
 def lambda_handler(event, context):
 
     print("Starting automated disaster recovery workflow")
     print("Received event:", json.dumps(event))
 
-    # ======================================
-    # DRY RUN TEST
-    # ======================================
 
     if event.get("test_mode") == "dry_run":
         return run_dry_test(event)
 
-    # ======================================
-    # SNS PERMISSION TEST
-    # ======================================
 
     if event.get("test_notification") is True:
 
@@ -203,9 +179,6 @@ def lambda_handler(event, context):
             "sns_message_id": response["MessageId"]
         }
 
-    # ======================================
-    # PARSE CLOUDWATCH SNS EVENT
-    # ======================================
 
     records = event.get("Records", [])
 
@@ -233,19 +206,11 @@ def lambda_handler(event, context):
     if not state_timestamp:
         raise ValueError("Missing alarm timestamp")
 
-    # ======================================
-    # GENERATE INCIDENT ID
-    # ======================================
-
     incident_id = (
         f"{INSTANCE_ID}#{alarm_name}#{state_timestamp}"
     )
 
     print("Incident ID:", incident_id)
-
-    # ======================================
-    # REGISTER INCIDENT
-    # ======================================
 
     try:
 
@@ -285,17 +250,10 @@ def lambda_handler(event, context):
 
     try:
 
-        # ==================================
-        # DISCOVER EBS VOLUMES
-        # ==================================
 
         volume_ids = discover_volumes()
 
         print("Discovered volumes:", volume_ids)
-
-        # ==================================
-        # CREATE SNAPSHOTS
-        # ==================================
 
         for volume_id in volume_ids:
 
@@ -347,22 +305,13 @@ def lambda_handler(event, context):
 
                 failed_volumes.append(volume_id)
 
-        # ==================================
-        # DETERMINE INITIAL BACKUP STATUS
-        # ==================================
-
         if not snapshot_ids:
 
             backup_status = "FAILED"
 
         else:
-
-            # Lambda 2 determines the final status.
+            
             backup_status = "IN_PROGRESS"
-
-        # ==================================
-        # UPDATE DYNAMODB
-        # ==================================
 
         table.update_item(
             Key={"incident_id": incident_id},
@@ -386,9 +335,6 @@ def lambda_handler(event, context):
 
         print("DynamoDB updated:", backup_status)
 
-        # ==================================
-        # INVOKE LAMBDA 2
-        # ==================================
 
         monitor_invoked = False
 
@@ -423,9 +369,6 @@ def lambda_handler(event, context):
                     }
                 )
 
-        # ==================================
-        # SEND BACKUP NOTIFICATION
-        # ==================================
 
         message = (
             "AWS Automated Disaster Recovery Report\n\n"
